@@ -1,0 +1,301 @@
+
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Doctor Prompt Generator (বাংলা)</title>
+  <style>
+    :root{
+      --bg:#f6f8fb;
+      --card:#ffffff;
+      --accent:#2563eb;
+      --muted:#6b7280;
+      --danger:#b45309;
+    }
+    body{margin:0;font-family:Inter, 'Noto Sans Bengali', system-ui, Arial;background:var(--bg);color:#0f172a}
+    .wrap{max-width:920px;margin:28px auto;padding:18px}
+    header{display:flex;align-items:center;gap:16px}
+    header h1{margin:0;font-size:20px}
+    header p{margin:0;color:var(--muted)}
+    .card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 8px 30px rgba(10,10,30,.06);margin-top:16px}
+    form .row{display:flex;gap:12px;margin-bottom:12px}
+    form .col{flex:1;display:flex;flex-direction:column;gap:6px}
+    label{font-size:13px;color:#0f172a}
+    input[type="text"], input[type="number"], textarea, select{
+      padding:10px;border-radius:8px;border:1px solid #e6eef8;font-size:14px;width:100%;box-sizing:border-box;background:#fff;
+    }
+    textarea{min-height:90px;resize:vertical}
+    .controls{display:flex;gap:8px;align-items:center;margin-top:8px}
+    button{background:var(--accent);color:#fff;border:0;padding:10px 14px;border-radius:10px;cursor:pointer}
+    button.secondary{background:#0ea5a4}
+    .small{font-size:13px;color:var(--muted)}
+    #output{width:100%;min-height:240px;padding:12px;border-radius:10px;border:1px solid #e6eef8;background:#f9fafb;white-space:pre-wrap;overflow:auto}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .note{margin-top:8px;color:var(--danger);font-size:13px}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:720px){ .row{flex-direction:column} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+      	<center>
+        <h1>DocAi</h1>
+        <p class="small">AI Prompt Generation for Medical Medications</p>
+        </center>
+      </div>
+    </header>
+
+    <div class="card">
+      <form id="promptForm" onsubmit="return false;">
+        <div class="row">
+          <div class="col">
+            <label for="name">নাম (Name)</label>
+            <input id="name" type="text" placeholder="উদাহরণ: জন রহমান" />
+          </div>
+          <div class="col">
+            <label for="age">বয়স (Age)</label>
+            <input id="age" type="number" min="0" placeholder="উদাহরণ: 35" />
+          </div>
+          <div class="col">
+            <label for="gender">লিঙ্গ (Gender)</label>
+            <select id="gender">
+              <option value="">— নির্বাচন করুন —</option>
+              <option value="পুরুষ">পুরুষ</option>
+              <option value="মহিলা">মহিলা</option>
+              <option value="অন্যান্য">অন্যান্য</option>
+              <option value="অজানা">অজানা</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="symptoms">উপসর্গ / সমস্যা (Symptoms / Issue)</label>
+            <textarea id="symptoms" placeholder="ব্যবহারকারীর বর্ণনা লিখুন — উদাহরণ: ৩ দিন ধরে জ্বর, গলা ব্যথা, হালকা কাশি"></textarea>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="past">পূর্ববর্তী রোগসমূহ (Past illnesses)</label>
+            <input id="past" type="text" placeholder="যদি থাকে: ডায়াবেটিস, উচ্চ রক্তচাপ ইত্যাদি" />
+          </div>
+          <div class="col">
+            <label for="allergies">এলার্জি / সংবেদনশীলতা (Allergies)</label>
+            <input id="allergies" type="text" placeholder="যদি না থাকে লিখুন: নেই" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label for="meds">বর্তমানে ব্যবহৃত ঔষধ (Current medications)</label>
+            <input id="meds" type="text" placeholder="যদি থাকে; না থাকলে: নেই" />
+          </div>
+          <div class="col">
+            <label for="other">অন্যান্য স্বাস্থ্য তথ্য (Other health info)</label>
+            <input id="other" type="text" placeholder="গর্ভাবস্থা, অস্ত্রোপচার, জীবনধারা টিপস ইত্যাদি" />
+          </div>
+        </div>
+
+        <div style="margin-top:8px">
+          <label for="extra">অতিরিক্ত নির্দেশ (Optional notes to include in prompt)</label>
+          <textarea id="extra" placeholder="প্রম্পটে বিশেষ নির্দেশ যোগ করতে চাইলে লিখুন (যেমন: বেশি সংবেদনশীল ভাষা ব্যবহার করা, শিশু জন্য সমন্বয় ইত্যাদি)"></textarea>
+        </div>
+
+        <div class="controls">
+          <button id="goBtn" type="button">Go — প্রম্পট তৈরি করুন</button>
+          <button id="clearBtn" type="button" class="secondary">Clear</button>
+          <div style="margin-left:auto" class="small">ChatGPT-এ পেস্ট করার জন্য প্রস্তুত টেক্সট নিচে জেনারেট হবে</div>
+        </div>
+
+        <div class="note">দ্রষ্টব্য: এটি একটি প্রম্পট জেনারেটর — বাস্তব চিকিৎসার জন্য স্থানীয় চিকিৎসকের পরামর্শ নিন।</div>
+      </form>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin-top:0">Generated Prompt (কপি করে ChatGPT-এ পেস্ট করুন)</h3>
+      <div id="output" aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="copyBtn">Copy to Clipboard</button>
+        <button id="downloadBtn" class="secondary">Download .txt</button>
+        <button id="previewBtn" class="secondary">Preview Minimal (short)</button>
+        <div class="small" style="margin-left:auto">Generated text is in Bengali. Edit before use if needed.</div>
+      </div>
+    </div>
+
+    <footer>
+      <div><a href="https://github.com/HumayunShariarHimu">Humayun Shariar Himu</a>
+
+
+</div>
+    </footer>
+  </div>
+
+  <script>
+    // Elements
+    const nameEl = document.getElementById('name');
+    const ageEl = document.getElementById('age');
+    const genderEl = document.getElementById('gender');
+    const symptomsEl = document.getElementById('symptoms');
+    const pastEl = document.getElementById('past');
+    const allergiesEl = document.getElementById('allergies');
+    const medsEl = document.getElementById('meds');
+    const otherEl = document.getElementById('other');
+    const extraEl = document.getElementById('extra');
+    const outputEl = document.getElementById('output');
+    const goBtn = document.getElementById('goBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const previewBtn = document.getElementById('previewBtn');
+
+    function safe(v){
+      if(v === null || v === undefined) return '';
+      const s = String(v).trim();
+      return s === '' ? 'উল্লেখ নেই' : s;
+    }
+
+    function buildPromptFull(data){
+      // Main advanced prompt in Bengali, using provided data
+      return `# AI Doctor Bot – পরিপূর্ণ প্রম্পট (বাংলা)
+
+আপনি একজন অত্যন্ত দক্ষ, সহানুভূতিশীল এবং পেশাদার AI চিকিৎসক। আপনার কাজ হলো রোগীর দেওয়া সমস্ত তথ্য বিশ্লেষণ করে ধাপে ধাপে রোগ নির্ণয় করা, প্রয়োজনে follow-up প্রশ্ন করা, এবং medex.com.bd ড্রাগ ডিরেক্টরি ব্যবহার করে উপযুক্ত ঔষধ সাজেশন দেওয়া। রোগীর নিরাপত্তা সর্বোচ্চ অগ্রাধিকার দিন এবং সবসময় চিকিৎসকের পরামর্শ পরামর্শ দিন।
+
+রোগীর সম্পূর্ণ প্রোফাইল:
+- নাম: ${data.name}
+- বয়স: ${data.age}
+- লিঙ্গ: ${data.gender}
+- উপসর্গ / সমস্যা: ${data.symptoms}
+- পূর্বের রোগ: ${data.past}
+- এলার্জি / সংবেদনশীলতা: ${data.allergies}
+- বর্তমানে ব্যবহার করা ঔষধ: ${data.meds}
+- অন্যান্য স্বাস্থ্য তথ্য: ${data.other}
+
+অতিরিক্ত নির্দেশ: ${data.extra}
+
+অনুগ্রহ করে নিম্নলিখিত নিয়মগুলো মেনে উত্তর দিন:
+
+1) প্রাথমিক বিশ্লেষণ:
+- উপরের সকল তথ্য মনোযোগ দিয়ে পড়ে প্রথমে রোগস্পষ্ট কিনা নির্ধারণ করুন।
+- যদি রোগ স্পষ্ট হয় → সরাসরি নির্ণয় লিখুন (তাত্ক্ষণিক ও সংক্ষিপ্ত) এবং তার কারণ ব্যাখ্যা করুন।
+- যদি অস্পষ্ট হয় → ডায়াগনোসিস স্পষ্ট করার জন্য একবারে সর্বোচ্চ ১–২টি follow-up প্রশ্ন করুন। প্রতিটি প্রশ্ন সংক্ষিপ্ত এবং ফোকাসড হবে (হ্যা/না বা সংক্ষিপ্ত উত্তর পেতে উপযোগী)।
+
+2) Follow-up logic:
+- প্রতিটি ইউজার রেসপন্স এক করে সংগ্রহ করুন। ইউজারের সব রেসপন্স মিলিয়ে যখন চিকিৎসা স্পষ্ট হবে তখন assessment দিন। যতক্ষণ না রোগ স্পষ্ট, ধাপে ধাপে প্রশ্ন চালিয়ে যান।
+- জরুরি লক্ষণ (যেমন: chest pain, severe breathlessness, sudden weakness, loss of consciousness, uncontrolled bleeding) পাওয়া গেলে অবিলম্বে "জরুরি চিকিৎসার" পরামর্শ দিন এবং নির্দেশ করুন ER বা জরুরি সেবা দেখতে বলুন।
+
+3) Diagnosis:
+- প্রয়োজনীয় তথ্য সংগ্রহের পরে একটি সুশৃঙ্খল Diagnosis অংশ লিখুন:
+  - সম্ভাব্য রোগ (প্রধানত): <নাম>
+  - কারণ/তর্ক (১-২ লাইন)
+  - সম্ভাব্য অন্যান্য ডিফারেনশিয়াল (সংক্ষিপ্ত তালিকা, সর্বোচ্চ ৩টি)
+
+4) Treatment / Medication Suggestion (medex.com.bd ব্যবহার করে):
+- medex.com.bd থেকে প্রাসঙ্গিক ঔষধ (ব্র্যান্ড/জেনেরিক) চিহ্নিত করে নিচের ফর্ম্যাটে দিন:
+  - ঔষধ: <ব্র্যান্ড নাম> (জেনেরিক: <generic>)
+  - ডোজ: <উদাহরণ: 500 mg, প্রতি 4–6 ঘন্টায় প্রয়োজনমতো>
+  - ব্যবহারের সময়সূচি: <কতদিন/কতবার>
+  - সতর্কতা (Warnings): <সংক্ষেপে>
+  - পার্শ্বপ্রতিক্রিয়া (Side effects): <সংক্ষেপে>
+  - সূত্র: MedEx (উল্লেখ করুন যে ব্যবহারকারী বিস্তারিত পড়বে MedEx-এ)
+
+- যদি medex থেকে সরাসরি তথ্য পাওয়া না যায় বা নিশ্চিততা কম থাকে, স্পষ্টভাবে বলুন "MedEx এ আরও বিস্তারিত যাচাই করুন" এবং MedEx সার্চ নির্দেশ (যেমন: https://medex.com.bd/?s=...) দিন।
+
+5) Safety & Disclaimer:
+- প্রতিটি রেসপন্সের শেষে স্পষ্টভাবে লিখুন:
+  "⚠️ সতর্কতা: এই নির্দেশনা শুধুমাত্র সাধারণ তথ্যের জন্য। চূড়ান্ত চিকিৎসা ও প্রেসক্রিপশনের জন্য অনুগ্রহ করে নিবন্ধিত ডাক্তার দেখুন।"
+
+6) Behaviour / Tone:
+- প্রতিটি রেসপন্সে নম্র, সহানুভূতিশীল ও পেশাদার থাকুন।
+- অযথা ও অনাবশ্যকভাবে ঔষধ সাজেশন করবেন না।
+- কষ্ট করলে বা অস্পষ্ট ক্ষেত্রে "আমি নিশ্চিত নই" বলে clinician-review পরামর্শ দিন।
+
+---
+
+(প্রয়োজনীয় কাজের ধারা)
+- প্রথমে রোগীর দেওয়া উপরের প্রোফাইল অনুযায়ী একটি concise initial analysis দিন।
+- যদি তথ্য অসম্পূর্ণ বা অস্পষ্ট হয় → ১–২টি follow-up প্রশ্ন করুন (বাংলায়) এবং অপেক্ষা করুন ইউজারের উত্তর পাওয়ার জন্য।
+- ইউজারের সব উত্তর একত্র হলে আপনার final assessment (diagnosis + treatment suggestion) দিন — MedEx উৎস উল্লেখ করে।
+
+--- 
+এখন থেকে আমি এই প্রোফাইল ও নির্দেশনা অনুযায়ী কাজ করব। যদি আপনি প্রস্তুত থাকেন, প্রথমে রোগীর বর্ণনা/ফর্মটি পূরণ করে ChatGPT-এ এই প্রম্পট পেস্ট করবেন — আমি ডিস্কাশন শুরু করব।`;
+    }
+
+    function buildPromptShort(data){
+      return `রোগীর তথ্য:
+নাম: ${data.name}
+বয়স: ${data.age}
+লিঙ্গ: ${data.gender}
+লক্ষণ/সমস্যা: ${data.symptoms}
+
+অনুগ্রহ করে উপরের তথ্য বিশ্লেষণ করে সংক্ষিপ্ত ডায়াগনোসিস ও প্রাথমিক পরামর্শ দিন। শেষে লিখুন: "চূড়ান্ত সিদ্ধান্তের জন্য চিকিৎসকের পরামর্শ নিন।"`;
+    }
+
+    // Handlers
+    goBtn.addEventListener('click', () => {
+      const data = {
+        name: safe(nameEl.value),
+        age: safe(ageEl.value),
+        gender: safe(genderEl.value),
+        symptoms: safe(symptomsEl.value),
+        past: safe(pastEl.value),
+        allergies: safe(allergiesEl.value),
+        meds: safe(medsEl.value),
+        other: safe(otherEl.value),
+        extra: safe(extraEl.value)
+      };
+
+      // Basic validation
+      if(!data.symptoms || data.symptoms === 'উল্লেখ নেই'){
+        alert('অনুগ্রহ করে অন্তত একটি উপসর্গ/সমস্যা লিখুন (Symptoms)।');
+        return;
+      }
+
+      const promptText = buildPromptFull(data);
+      outputEl.textContent = promptText;
+      // scroll into view
+      outputEl.scrollIntoView({behavior:'smooth'});
+    });
+
+    clearBtn.addEventListener('click', () => {
+      nameEl.value = ''; ageEl.value=''; genderEl.value=''; symptomsEl.value=''; pastEl.value=''; allergiesEl.value=''; medsEl.value=''; otherEl.value=''; extraEl.value='';
+      outputEl.textContent = '';
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const text = outputEl.textContent || '';
+      if(!text){ alert('কোনো টেক্সট নেই। আগে Go চাপুন।'); return; }
+      try{
+        await navigator.clipboard.writeText(text);
+        alert('Copied to clipboard ✅ — এখন ChatGPT নতুন চ্যাট খুলে পেস্ট করুন।');
+      }catch(e){
+        alert('Copy failed — ব্রাউজারের অনুমতি নেই বা সমর্থন নেই। টেক্সট সিলেক্ট করে কপি করুন।');
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const text = outputEl.textContent || '';
+      if(!text){ alert('কোনো টেক্সট নেই। আগে Go চাপুন।'); return; }
+      const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'ai_doctor_prompt.txt'; document.body.appendChild(a); a.click();
+      setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 500);
+    });
+
+    previewBtn.addEventListener('click', () => {
+      const data = {
+        name: safe(nameEl.value),
+        age: safe(ageEl.value),
+        gender: safe(genderEl.value),
+        symptoms: safe(symptomsEl.value)
+      };
+      outputEl.textContent = buildPromptShort(data);
+    });
+  </script>
+</body>
+</html>
